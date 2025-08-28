@@ -16,7 +16,7 @@ pub struct CangjieTokenizer {
 impl Default for CangjieTokenizer {
     fn default() -> Self {
         CangjieTokenizer {
-            worker: Arc::new(Jieba::empty()),
+            worker: super::shared::get_shared_jieba("empty"),
             option: CangjieOption::Default { hmm: false },
         }
     }

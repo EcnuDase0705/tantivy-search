@@ -1,10 +1,8 @@
 use std::str::FromStr;
-use std::sync::Arc;
 use std::collections::HashMap;
-use jieba_rs::Jieba;
 use tantivy::tokenizer::{LowerCaser, NgramTokenizer, RawTokenizer, RemoveLongFilter, SimpleTokenizer, Stemmer, StopWordFilter, TextAnalyzer, TextAnalyzerBuilder, WhitespaceTokenizer};
 use crate::common::errors::TokenizerError;
-use crate::tokenizer::core::cangjie::{CangjieTokenizer, CangjieOption};
+use crate::tokenizer::core::cangjie::{CangjieTokenizer, CangjieOption, get_shared_jieba};
 use crate::tokenizer::core::icu::{IcuOption, IcuTokenizer};
 use crate::tokenizer::ingredient::{Config, Tokenizer};
 use crate::tokenizer::languages::{SupportFilterLanguage, SupportLanguageAlgorithm};
@@ -201,11 +199,8 @@ impl<'a> TokenizerWrapper<'a> {
                 case_sensitive,
                 ..
             } => {
-                let jieba_mode: Jieba = match jieba.as_str() {
-                    "default" => Jieba::default(),
-                    "empty" => Jieba::empty(),
-                    _ => Jieba::empty(),
-                };
+                // Use global shared Jieba instance, greatly reducing memory consumption
+                let jieba_worker = get_shared_jieba(jieba.as_str());
 
                 let tokenizer_option: CangjieOption = match mode.as_str() {
                     "all" => CangjieOption::All,
@@ -216,7 +211,7 @@ impl<'a> TokenizerWrapper<'a> {
                 };
 
                 let mut builder = TextAnalyzer::builder(CangjieTokenizer {
-                    worker: Arc::new(jieba_mode),
+                    worker: jieba_worker,
                     option: tokenizer_option,
                 }).dynamic();
 
