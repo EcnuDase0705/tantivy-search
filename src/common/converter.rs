@@ -21,8 +21,13 @@ where
 
 impl ConvertStrategy<CxxString, String> for CxxElementStrategy {
     fn convert(&self, item: &CxxString) -> Result<String, CxxConvertError> {
-        let result: Result<String, Utf8Error> = item.to_str().map(|t| t.to_string());
-        result.map_err(CxxConvertError::Utf8Error)
+        match item.to_str() {
+            Ok(s) => Ok(s.to_string()),
+            Err(_utf8_error) => {
+                let lossy_str = String::from_utf8_lossy(item.as_bytes());
+                Ok(lossy_str.to_string())
+            }
+        }
     }
 }
 
@@ -58,14 +63,19 @@ pub struct CxxVectorStringStrategy;
 
 impl ConvertStrategy<CxxVector<CxxString>, Vec<String>> for CxxVectorStringStrategy {
     fn convert(&self, items: &CxxVector<CxxString>) -> Result<Vec<String>, CxxConvertError> {
-        items
-            .iter()
-            .map(|item| {
-                item.to_str()
-                    .map(|t| t.to_string())
-                    .map_err(CxxConvertError::Utf8Error)
-            })
-            .collect()
+        let mut results = Vec::new();
+        for item in items.iter() {
+            match item.to_str() {
+                Ok(s) => {
+                    results.push(s.to_string());
+                }
+                Err(_utf8_error) => {
+                    let lossy_str = String::from_utf8_lossy(item.as_bytes());
+                    results.push(lossy_str.to_string());
+                }
+            }
+        }
+        Ok(results)
     }
 }
 
