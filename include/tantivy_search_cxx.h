@@ -844,7 +844,7 @@ struct FFIFieldTokenNumsResult final {
 };
 #endif // CXXBRIDGE1_STRUCT_TANTIVY$FFIFieldTokenNumsResult
 
-::TANTIVY::FFIBoolResult ffi_verify_index_parameter(::std::string const &index_json_parameter) noexcept;
+::TANTIVY::FFIBoolResult ffi_verify_index_parameter(::std::string const &index_json_parameter, ::std::vector<::std::string> const &column_names) noexcept;
 
 // Create tantivy index.
 // arguments:

@@ -1,5 +1,5 @@
 use std::str::FromStr;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use tantivy::tokenizer::{LowerCaser, NgramTokenizer, RawTokenizer, RemoveLongFilter, SimpleTokenizer, Stemmer, StopWordFilter, TextAnalyzer, TextAnalyzerBuilder, WhitespaceTokenizer};
 use crate::common::errors::TokenizerError;
 use crate::tokenizer::core::cangjie::{CangjieTokenizer, CangjieOption, get_shared_jieba};
@@ -281,10 +281,22 @@ impl TokenizerUtils {
     }
 
     pub fn verify_index_json_parameter(
-        tokenizer_json_str: &str
+        tokenizer_json_str: &str,
+        valid_column_names: HashSet<String>
     ) -> Result<bool, TokenizerError> {
-        let _: Config = serde_json::from_str(tokenizer_json_str)
+        let config: Config = serde_json::from_str(tokenizer_json_str)
             .map_err(|e| TokenizerError::JsonDeserializeError(e.to_string()))?;
+        
+        // Verify all column names are in the valid set
+        for column_name in config.get_columns().keys() {
+            if !valid_column_names.contains(column_name) {
+                return Err(TokenizerError::JsonDeserializeError(
+                    format!("Invalid column name: '{}'. Valid columns are: {:?}", 
+                        column_name, valid_column_names)
+                ));
+            }
+        }
+
         Ok(true)
     }
 }

@@ -92,7 +92,7 @@ pub mod ffi {
     }
 
     extern "Rust" {
-        pub fn ffi_verify_index_parameter(index_json_parameter: &CxxString) -> FFIBoolResult;
+        pub fn ffi_verify_index_parameter(index_json_parameter: &CxxString, column_names: &CxxVector<CxxString>) -> FFIBoolResult;
 
         /// Create tantivy index.
         /// arguments:

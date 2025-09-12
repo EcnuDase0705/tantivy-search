@@ -1,18 +1,25 @@
 use crate::logger::logger_bridge::TantivySearchLogger;
 use crate::CXX_STRING_CONVERTER;
 use crate::{common::constants::LOG_CALLBACK, ERROR};
-use cxx::CxxString;
+use cxx::{CxxString, CxxVector};
+use std::collections::HashSet;
 use crate::ffi::{FFIBoolResult, FFIError};
 use crate::tokenizer::parser::TokenizerUtils;
 
-pub fn ffi_verify_index_parameter(index_json_parameter: &CxxString) -> FFIBoolResult {
+pub fn ffi_verify_index_parameter(index_json_parameter: &CxxString, column_names: &CxxVector<CxxString>) -> FFIBoolResult {
     static FUNC_NAME: &str = "ffi_verify_index_parameter";
+
+    // Convert C++ vector to Rust HashSet
+    let valid_column_names: HashSet<String> = column_names
+        .iter()
+        .map(|name| name.to_string())
+        .collect();
 
     let result = CXX_STRING_CONVERTER
         .convert(index_json_parameter)
         .map_err(|e|e.to_string())
         .and_then(|json_parameter| {
-            TokenizerUtils::verify_index_json_parameter(json_parameter.as_str())
+           TokenizerUtils::verify_index_json_parameter(json_parameter.as_str(), valid_column_names)
                 .map_err(|e|e.to_string())
         });
 
